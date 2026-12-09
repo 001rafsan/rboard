@@ -20,6 +20,7 @@ import com.rboard.ime.engine.AvroPhoneticEngine
 import com.rboard.ime.engine.KeySpec
 import com.rboard.ime.engine.KeyType
 import com.rboard.ime.engine.KeyboardLayoutMode
+import com.rboard.ime.engine.KeyboardSubPage
 import com.rboard.ime.security.SecurityGuard
 import com.rboard.ime.ui.RBoardKeyboardView
 import com.rboard.ime.ui.theme.RBoardTheme
@@ -36,7 +37,7 @@ class RBoardInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
 
     private var currentMode by mutableStateOf(KeyboardLayoutMode.ENGLISH_QWERTY)
     private var isShifted by mutableStateOf(false)
-    private var isSymbols by mutableStateOf(false)
+    private var subPage by mutableStateOf(KeyboardSubPage.LETTERS)
     private var isSensitive by mutableStateOf(false)
     private var avroBuffer by mutableStateOf("")
     private var suggestions by mutableStateOf<List<String>>(emptyList())
@@ -71,21 +72,17 @@ class RBoardInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
                     RBoardKeyboardView(
                         mode = currentMode,
                         shifted = isShifted,
-                        symbols = isSymbols,
+                        subPage = subPage,
                         showNumberRow = settings.showNumberRow,
                         isSensitiveField = effectivePrivate,
                         tapAnimationMode = settings.tapAnimation,
                         suggestions = if (effectivePrivate) emptyList() else suggestions,
-                        onKeyPress = { key ->
-                            soundHapticEngine.playKeyFeedback(key.type, settings.soundEnabled, settings.hapticEnabled)
-                            handleKeyPress(key, effectivePrivate)
+                        onKeyDownFeedback = { type ->
+                            soundHapticEngine.playKeyFeedback(type, settings.soundEnabled, settings.hapticEnabled)
                         },
-                        onSuggestionClick = { word ->
-                            commitBanglaWord(word)
-                        },
-                        onCycleLanguage = {
-                            cycleLanguage(settings)
-                        }
+                        onKeyPress = { key -> handleKeyPress(key, effectivePrivate) },
+                        onSuggestionClick = { word -> commitBanglaWord(word) },
+                        onCycleLanguage = { cycleLanguage(settings) }
                     )
                 }
             }
@@ -107,7 +104,7 @@ class RBoardInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
         }
         val nextIdx = (enabled.indexOf(currentMode) + 1) % enabled.size
         currentMode = enabled[nextIdx]
-        isSymbols = false
+        subPage = KeyboardSubPage.LETTERS
         isShifted = false
     }
 
@@ -115,38 +112,30 @@ class RBoardInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
         val ic = currentInputConnection ?: return
         when (key.type) {
             KeyType.SHIFT -> isShifted = !isShifted
-            KeyType.SYMBOLS -> {
-                commitAvroBufferIfAny()
-                isSymbols = !isSymbols
-                isShifted = false
-            }
+            KeyType.LETTERS -> { commitAvroBufferIfAny(); subPage = KeyboardSubPage.LETTERS; isShifted = false }
+            KeyType.SYMBOLS_1 -> { commitAvroBufferIfAny(); subPage = KeyboardSubPage.SYMBOLS_1; isShifted = false }
+            KeyType.SYMBOLS_2 -> { commitAvroBufferIfAny(); subPage = KeyboardSubPage.SYMBOLS_2; isShifted = false }
+            KeyType.NUMPAD -> { commitAvroBufferIfAny(); subPage = KeyboardSubPage.NUMPAD; isShifted = false }
             KeyType.BACKSPACE -> {
                 if (currentMode == KeyboardLayoutMode.BANGLA_AVRO && avroBuffer.isNotEmpty()) {
                     avroBuffer = avroBuffer.dropLast(1)
                     updateAvroComposing(isPrivate)
-                } else {
-                    ic.deleteSurroundingText(1, 0)
-                }
+                } else { ic.deleteSurroundingText(1, 0) }
             }
             KeyType.SPACE -> {
                 if (currentMode == KeyboardLayoutMode.BANGLA_AVRO && avroBuffer.isNotEmpty()) {
                     val best = suggestions.firstOrNull() ?: AvroPhoneticEngine.transliterate(avroBuffer)
                     ic.commitText("$best ", 1)
                     clearComposing()
-                } else {
-                    ic.commitText(" ", 1)
-                }
+                } else { ic.commitText(" ", 1) }
             }
-            KeyType.ENTER -> {
-                commitAvroBufferIfAny()
-                ic.commitText("\n", 1)
-            }
-            KeyType.EMOJI -> {
-                commitAvroBufferIfAny()
-                ic.commitText("💜", 1)
-            }
+            KeyType.ENTER -> { commitAvroBufferIfAny(); ic.commitText("\n", 1) }
+            KeyType.EMOJI -> { commitAvroBufferIfAny(); ic.commitText("💜", 1) }
             KeyType.CHAR -> {
-                if (currentMode == KeyboardLayoutMode.BANGLA_AVRO && !isSymbols && key.primary.all { it.isLetter() || it == '`' || it == '^' }) {
+                if (currentMode == KeyboardLayoutMode.BANGLA_AVRO &&
+                    subPage == KeyboardSubPage.LETTERS &&
+                    key.primary.all { it.isLetter() || it == '`' || it == '^' }
+                ) {
                     avroBuffer += key.primary
                     updateAvroComposing(isPrivate)
                 } else {
@@ -161,13 +150,8 @@ class RBoardInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
 
     private fun updateAvroComposing(isPrivate: Boolean) {
         val ic = currentInputConnection ?: return
-        if (avroBuffer.isEmpty()) {
-            ic.finishComposingText()
-            suggestions = emptyList()
-            return
-        }
-        val transliterated = AvroPhoneticEngine.transliterate(avroBuffer)
-        ic.setComposingText(transliterated, 1)
+        if (avroBuffer.isEmpty()) { ic.finishComposingText(); suggestions = emptyList(); return }
+        ic.setComposingText(AvroPhoneticEngine.transliterate(avroBuffer), 1)
         suggestions = if (isPrivate) emptyList() else AvroPhoneticEngine.getSuggestions(avroBuffer)
     }
 
@@ -181,8 +165,7 @@ class RBoardInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
     }
 
     private fun commitBanglaWord(word: String) {
-        val ic = currentInputConnection ?: return
-        ic.commitText("$word ", 1)
+        currentInputConnection?.commitText("$word ", 1)
         clearComposing()
     }
 

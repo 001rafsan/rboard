@@ -4,6 +4,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import com.rboard.ime.R
+
+val RBoardFontFamily = FontFamily(
+    Font(R.font.montserrat_medium, FontWeight.Normal),
+    Font(R.font.montserrat_medium, FontWeight.Medium),
+    Font(R.font.montserrat_semibold, FontWeight.SemiBold),
+    Font(R.font.montserrat_semibold, FontWeight.Bold)
+)
 
 object RBoardColors {
     val DeepPurple = Color(0xFF391053)
@@ -17,6 +28,7 @@ object RBoardColors {
     val CardBorder = Color(0xFF281A3D)
     val DarkKey = Color(0xFF1E152B)
     val SpacebarSurface = Color(0xFF231932)
+    val PopupBubbleBg = Color(0xFF5A2675)
     val TextSecondary = Color(0xFFA899BD)
     val ShieldGreen = Color(0xFF34D399)
 
@@ -39,8 +51,7 @@ object RBoardColors {
             MutedLavender to DeepPurple,
             DeepPurple to PureWhite
         )
-        val idx = (rowIndex * 3 + colIndex) % cycle.size
-        return cycle[idx]
+        return cycle[(rowIndex * 3 + colIndex) % cycle.size]
     }
 }
 
@@ -61,8 +72,5 @@ private val RBoardDarkScheme = darkColorScheme(
 
 @Composable
 fun RBoardTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = RBoardDarkScheme,
-        content = content
-    )
+    MaterialTheme(colorScheme = RBoardDarkScheme, content = content)
 }

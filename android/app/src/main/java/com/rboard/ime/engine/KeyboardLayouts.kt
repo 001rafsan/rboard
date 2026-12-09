@@ -8,6 +8,10 @@ enum class KeyboardLayoutMode(val label: String, val subtitle: String, val space
     BANGLA_AKKHOR("Bangla (বাংলা)", "Alphabetical layout", "বাংলা")
 }
 
+enum class KeyboardSubPage {
+    LETTERS, SYMBOLS_1, SYMBOLS_2, NUMPAD
+}
+
 data class KeySpec(
     val primary: String,
     val hint: String = "",
@@ -16,7 +20,7 @@ data class KeySpec(
 )
 
 enum class KeyType {
-    CHAR, SHIFT, BACKSPACE, SYMBOLS, EMOJI, SPACE, ENTER, GLOBE
+    CHAR, SHIFT, BACKSPACE, SYMBOLS_1, SYMBOLS_2, LETTERS, NUMPAD, EMOJI, SPACE, ENTER, GLOBE
 }
 
 object KeyboardLayouts {
@@ -69,46 +73,68 @@ object KeyboardLayouts {
         KeySpec("⌫", weight = 1.45f, type = KeyType.BACKSPACE)
     )
 
-    private val symbolsRow1 = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0").map { KeySpec(it) }
-    private val symbolsRow2 = listOf("@", "#", "$", "_", "&", "-", "+", "(", ")", "/").map { KeySpec(it) }
-    private val symbolsRow3 = listOf(
-        KeySpec("=\\<", weight = 1.45f, type = KeyType.SHIFT),
+    private val symbols1Row1 = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0").map { KeySpec(it) }
+    private val symbols1Row2 = listOf("@", "#", "$", "_", "&", "-", "+", "(", ")", "/").map { KeySpec(it) }
+    private val symbols1Row3 = listOf(
+        KeySpec("=\\<", weight = 1.45f, type = KeyType.SYMBOLS_2),
         KeySpec("*"), KeySpec("\""), KeySpec("'"), KeySpec(":"),
         KeySpec(";"), KeySpec("!"), KeySpec("?"),
         KeySpec("⌫", weight = 1.45f, type = KeyType.BACKSPACE)
     )
 
-    fun bottomRow(mode: KeyboardLayoutMode, isSymbols: Boolean): List<KeySpec> = listOf(
-        KeySpec(if (isSymbols) "ABC" else "?123", weight = 1.35f, type = KeyType.SYMBOLS),
+    private val symbols2Row1 = listOf("~", "`", "|", "•", "√", "π", "÷", "×", "§", "∆").map { KeySpec(it) }
+    private val symbols2Row2 = listOf("€", "¥", "$", "¢", "^", "°", "=", "{", "}", "\\").map { KeySpec(it) }
+    private val symbols2Row3 = listOf(
+        KeySpec("?123", weight = 1.45f, type = KeyType.SYMBOLS_1),
+        KeySpec("%"), KeySpec("©"), KeySpec("®"), KeySpec("™"),
+        KeySpec("✓"), KeySpec("["), KeySpec("]"),
+        KeySpec("⌫", weight = 1.45f, type = KeyType.BACKSPACE)
+    )
+
+    private fun lettersBottomRow(mode: KeyboardLayoutMode): List<KeySpec> = listOf(
+        KeySpec("?123", weight = 1.35f, type = KeyType.SYMBOLS_1),
         KeySpec("☺", weight = 1.0f, type = KeyType.EMOJI),
-        KeySpec(",", weight = 0.9f, type = KeyType.CHAR),
-        KeySpec(mode.spacebarLabel, weight = 4.2f, type = KeyType.SPACE),
-        KeySpec(if (mode == KeyboardLayoutMode.ENGLISH_QWERTY) "." else "।", weight = 0.9f, type = KeyType.CHAR),
+        KeySpec(",", weight = 0.85f, type = KeyType.CHAR),
+        KeySpec(mode.spacebarLabel, weight = 4.25f, type = KeyType.SPACE),
+        KeySpec(if (mode == KeyboardLayoutMode.ENGLISH_QWERTY) "." else "।", weight = 0.85f, type = KeyType.CHAR),
         KeySpec("↵", weight = 1.45f, type = KeyType.ENTER)
     )
 
-    fun getRows(mode: KeyboardLayoutMode, shifted: Boolean, symbols: Boolean): List<List<KeySpec>> {
-        if (symbols) {
-            return listOf(symbolsRow1, symbolsRow2, symbolsRow3, bottomRow(mode, true))
-        }
-        val base = when (mode) {
-            KeyboardLayoutMode.ENGLISH_QWERTY,
-            KeyboardLayoutMode.BANGLA_AVRO -> listOf(qwertyRow1, qwertyRow2, qwertyRow3)
-            KeyboardLayoutMode.BANGLA_JATIYO,
-            KeyboardLayoutMode.BANGLA_AKKHOR -> listOf(jatiyoRow1, jatiyoRow2, jatiyoRow3)
-            KeyboardLayoutMode.BANGLA_PROBHAT -> listOf(probhatRow1, probhatRow2, probhatRow3)
-        }
-        val mapped = base.map { row ->
-            row.map { key ->
-                if (key.type == KeyType.CHAR && shifted) {
-                    if (mode == KeyboardLayoutMode.ENGLISH_QWERTY || mode == KeyboardLayoutMode.BANGLA_AVRO) {
-                        key.copy(primary = key.primary.uppercase())
-                    } else if (key.hint.isNotEmpty()) {
-                        key.copy(primary = key.hint, hint = key.primary)
-                    } else key
-                } else key
+    private fun symbolsBottomRow(mode: KeyboardLayoutMode): List<KeySpec> = listOf(
+        KeySpec("ABC", weight = 1.35f, type = KeyType.LETTERS),
+        KeySpec("<", weight = 0.9f, type = KeyType.CHAR),
+        KeySpec("12\n34", weight = 1.05f, type = KeyType.NUMPAD),
+        KeySpec(mode.spacebarLabel, weight = 3.85f, type = KeyType.SPACE),
+        KeySpec(">", weight = 0.9f, type = KeyType.CHAR),
+        KeySpec("↵", weight = 1.45f, type = KeyType.ENTER)
+    )
+
+    fun getRows(mode: KeyboardLayoutMode, shifted: Boolean, subPage: KeyboardSubPage): List<List<KeySpec>> {
+        return when (subPage) {
+            KeyboardSubPage.SYMBOLS_1 -> listOf(symbols1Row1, symbols1Row2, symbols1Row3, symbolsBottomRow(mode))
+            KeyboardSubPage.SYMBOLS_2 -> listOf(symbols2Row1, symbols2Row2, symbols2Row3, symbolsBottomRow(mode))
+            KeyboardSubPage.NUMPAD -> emptyList()
+            KeyboardSubPage.LETTERS -> {
+                val base = when (mode) {
+                    KeyboardLayoutMode.ENGLISH_QWERTY,
+                    KeyboardLayoutMode.BANGLA_AVRO -> listOf(qwertyRow1, qwertyRow2, qwertyRow3)
+                    KeyboardLayoutMode.BANGLA_JATIYO,
+                    KeyboardLayoutMode.BANGLA_AKKHOR -> listOf(jatiyoRow1, jatiyoRow2, jatiyoRow3)
+                    KeyboardLayoutMode.BANGLA_PROBHAT -> listOf(probhatRow1, probhatRow2, probhatRow3)
+                }
+                val mapped = base.map { row ->
+                    row.map { key ->
+                        if (key.type == KeyType.CHAR && shifted) {
+                            if (mode == KeyboardLayoutMode.ENGLISH_QWERTY || mode == KeyboardLayoutMode.BANGLA_AVRO) {
+                                key.copy(primary = key.primary.uppercase())
+                            } else if (key.hint.isNotEmpty()) {
+                                key.copy(primary = key.hint, hint = key.primary)
+                            } else key
+                        } else key
+                    }
+                }
+                mapped + listOf(lettersBottomRow(mode))
             }
         }
-        return mapped + listOf(bottomRow(mode, false))
     }
 }
