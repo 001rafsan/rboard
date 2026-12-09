@@ -18,7 +18,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Generate rboard Icons, Video Keypress Sound & Montserrat Font
+      - name: Generate rboard Transparent Logo, Click Sound & Montserrat Font
         run: |
           pip install --quiet pillow
           python scripts/gen_assets.py
@@ -41,29 +41,31 @@ jobs:
           keytool -genkeypair -v -keystore rboard-release.jks -storepass rboard123 -keypass rboard123 -alias rboard -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=rboard, OU=Mobile, O=rboard, L=Dhaka, C=BD"
           BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
           "$BUILD_TOOLS/zipalign" -v -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk rboard-aligned.apk
-          "$BUILD_TOOLS/apksigner" sign --ks rboard-release.jks --ks-pass pass:rboard123 --key-pass pass:rboard123 --out rboard-v1.1.0-release.apk rboard-aligned.apk
-          cp android/app/build/outputs/apk/debug/app-debug.apk rboard-v1.1.0-debug.apk
+          "$BUILD_TOOLS/apksigner" sign --ks rboard-release.jks --ks-pass pass:rboard123 --key-pass pass:rboard123 --out rboard-v1.2.0-release.apk rboard-aligned.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk rboard-v1.2.0-debug.apk
 
       - name: Upload Installable rboard APKs (Artifact)
         uses: actions/upload-artifact@v4
         with:
-          name: rboard-v1.1.0-apks
+          name: rboard-v1.2.0-apks
           path: |
-            rboard-v1.1.0-release.apk
-            rboard-v1.1.0-debug.apk
+            rboard-v1.2.0-release.apk
+            rboard-v1.2.0-debug.apk
 
       - name: Publish Public GitHub Release (1-Click Download + Auto-Update)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.0
-          name: rboard v1.1.0
+          tag_name: v1.2.0
+          name: rboard v1.2.0
           body: |
-            ### rboard v1.1.0
-            - Ultra-fast zero-latency touch-down typing + spring-bounce circular key preview pop-up
-            - Symbols Page 2 + Calculator-style `1234` Number Pad
-            - Montserrat clean geometric keyboard font
-            - Custom crisp keypress click sound
-            - Automatic in-app GitHub Releases update checker
+            ### rboard v1.2.0
+            - Fixed stuck key preview pop-up (`J`, `?123`) completely
+            - Fixed vibration on Samsung / Android 12-15 with native IME haptic channel
+            - Capsule transparent glass keycaps + 6 selectable themes + opacity slider
+            - Clean top-row numbers (hold `q..p` for `1..0`), hold Backspace for rapid delete, double-tap Shift for Caps Lock
+            - Smooth fade transitions across all keyboard pages & Customize Studio tabs
+            - Working Voice Typing (`🎙`), Emoji picker, Clipboard, Theme Switcher & Action Bar
+            - New transparent `rboard` logo + crisp mechanical thock-click sound
           files: |
-            rboard-v1.1.0-release.apk
-            rboard-v1.1.0-debug.apk
+            rboard-v1.2.0-release.apk
+            rboard-v1.2.0-debug.apk
