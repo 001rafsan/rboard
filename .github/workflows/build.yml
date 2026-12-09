@@ -31,7 +31,7 @@ jobs:
 
       - name: Build Debug & Release APKs
         working-directory: android
-        run: gradle assembleDebug assembleRelease
+        run: gradle assembleDebug assembleRelease --stacktrace
 
       - name: Sign Release APK for direct install
         run: |
