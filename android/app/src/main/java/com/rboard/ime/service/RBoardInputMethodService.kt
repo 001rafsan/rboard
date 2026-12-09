@@ -80,8 +80,12 @@ class RBoardInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
                             soundHapticEngine.playKeyFeedback(key.type, settings.soundEnabled, settings.hapticEnabled)
                             handleKeyPress(key, effectivePrivate)
                         },
-                        onSuggestionClick = { word -> commitBanglaWord(word) },
-                        onCycleLanguage = { cycleLanguage(settings) }
+                        onSuggestionClick = { word ->
+                            commitBanglaWord(word)
+                        },
+                        onCycleLanguage = {
+                            cycleLanguage(settings)
+                        }
                     )
                 }
             }

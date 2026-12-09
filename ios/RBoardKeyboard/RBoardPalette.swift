@@ -12,8 +12,12 @@ enum RBoardPalette {
 
     static func keycapColors(row: Int, col: Int) -> (Color, Color) {
         let cycle: [(Color, Color)] = [
-            (softLilac, deepPurple), (royalPlum, pureWhite), (darkKey, pureWhite),
-            (pureWhite, deepPurple), (mutedLavender, deepPurple), (deepPurple, pureWhite)
+            (softLilac, deepPurple),
+            (royalPlum, pureWhite),
+            (darkKey, pureWhite),
+            (pureWhite, deepPurple),
+            (mutedLavender, deepPurple),
+            (deepPurple, pureWhite)
         ]
         return cycle[(row * 3 + col) % cycle.count]
     }

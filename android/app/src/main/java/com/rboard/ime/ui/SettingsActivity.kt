@@ -34,7 +34,9 @@ class SettingsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            RBoardTheme { RBoardSettingsScreen() }
+            RBoardTheme {
+                RBoardSettingsScreen()
+            }
         }
     }
 }
@@ -60,8 +62,18 @@ private fun RBoardSettingsScreen() {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column {
-                Text("RBOARD", color = RBoardColors.PureWhite, fontSize = 26.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.ExtraBold)
-                Text("Offline-First Bangla & English Keyboard", color = RBoardColors.TextSecondary, fontSize = 13.sp)
+                Text(
+                    text = "RBOARD",
+                    color = RBoardColors.PureWhite,
+                    fontSize = 26.sp,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.ExtraBold
+                )
+                Text(
+                    text = "Offline-First Bangla & English Keyboard",
+                    color = RBoardColors.TextSecondary,
+                    fontSize = 13.sp
+                )
             }
             Box(
                 modifier = Modifier
@@ -70,7 +82,12 @@ private fun RBoardSettingsScreen() {
                     .background(RBoardColors.DeepPurple.copy(alpha = 0.5f))
                     .padding(horizontal = 12.dp, vertical = 6.dp)
             ) {
-                Text("v1.0.0", color = RBoardColors.SoftLilac, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                Text(
+                    text = "v1.0.0",
+                    color = RBoardColors.SoftLilac,
+                    fontSize = 12.sp,
+                    fontFamily = FontFamily.Monospace
+                )
             }
         }
 
@@ -79,7 +96,9 @@ private fun RBoardSettingsScreen() {
                 onClick = { context.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) },
                 modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.buttonColors(containerColor = RBoardColors.RoyalPlum)
-            ) { Text("1. Enable rboard", color = RBoardColors.PureWhite) }
+            ) {
+                Text("1. Enable rboard", color = RBoardColors.PureWhite)
+            }
             Button(
                 onClick = {
                     val imm = context.getSystemService(InputMethodManager::class.java)
@@ -87,7 +106,9 @@ private fun RBoardSettingsScreen() {
                 },
                 modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.buttonColors(containerColor = RBoardColors.SoftLilac)
-            ) { Text("2. Select rboard", color = RBoardColors.DeepPurple, fontWeight = FontWeight.Bold) }
+            ) {
+                Text("2. Select rboard", color = RBoardColors.DeepPurple, fontWeight = FontWeight.Bold)
+            }
         }
 
         SectionLabel("BENGALI LAYOUTS")
@@ -122,7 +143,10 @@ private fun RBoardSettingsScreen() {
 
         SectionLabel("TAP ANIMATION EFFECT")
         NeuSettingsCard {
-            Row(modifier = Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 TapAnimationMode.entries.forEach { anim ->
                     val selected = settings.tapAnimation == anim
                     Box(
@@ -130,7 +154,11 @@ private fun RBoardSettingsScreen() {
                             .weight(1f)
                             .clip(RoundedCornerShape(10.dp))
                             .background(if (selected) RBoardColors.RoyalPlum else RBoardColors.DarkKey)
-                            .border(1.dp, if (selected) RBoardColors.SoftLilac else RBoardColors.CardBorder, RoundedCornerShape(10.dp))
+                            .border(
+                                1.dp,
+                                if (selected) RBoardColors.SoftLilac else RBoardColors.CardBorder,
+                                RoundedCornerShape(10.dp)
+                            )
                             .clickable { scope.launch { RBoardPrefs.setTapAnimation(context, anim) } }
                             .padding(vertical = 10.dp, horizontal = 4.dp),
                         contentAlignment = Alignment.Center
@@ -152,7 +180,9 @@ private fun RBoardSettingsScreen() {
                 "Always-On Incognito",
                 "Zero suggestion caching • No Internet permission • Auto-shields passwords",
                 settings.incognitoMode
-            ) { scope.launch { RBoardPrefs.updateBoolean(context, "incognito_mode", it) } }
+            ) {
+                scope.launch { RBoardPrefs.updateBoolean(context, "incognito_mode", it) }
+            }
         }
 
         OutlinedTextField(
@@ -174,8 +204,14 @@ private fun RBoardSettingsScreen() {
 @Composable
 private fun SectionLabel(title: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title, color = RBoardColors.TextSecondary, fontSize = 11.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
-        Text("•", color = RBoardColors.SoftLilac, fontSize = 14.sp)
+        Text(
+            text = title,
+            color = RBoardColors.TextSecondary,
+            fontSize = 11.sp,
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.Bold
+        )
+        Text(text = "•", color = RBoardColors.SoftLilac, fontSize = 14.sp)
     }
 }
 
@@ -192,15 +228,22 @@ private fun NeuSettingsCard(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun SettingToggleRow(title: String, subtitle: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+private fun SettingToggleRow(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(title, color = RBoardColors.PureWhite, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-            Text(subtitle, color = RBoardColors.TextSecondary, fontSize = 12.sp)
+            Text(text = title, color = RBoardColors.PureWhite, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text(text = subtitle, color = RBoardColors.TextSecondary, fontSize = 12.sp)
         }
         Switch(
             checked = checked,

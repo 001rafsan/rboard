@@ -46,7 +46,9 @@ fun RBoardKeyboardView(
     onSuggestionClick: (String) -> Unit,
     onCycleLanguage: () -> Unit
 ) {
-    val rows = remember(mode, shifted, symbols) { KeyboardLayouts.getRows(mode, shifted, symbols) }
+    val rows = remember(mode, shifted, symbols) {
+        KeyboardLayouts.getRows(mode, shifted, symbols)
+    }
     var pulses by remember { mutableStateOf<List<TapFxPulse>>(emptyList()) }
     var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
@@ -66,12 +68,18 @@ fun RBoardKeyboardView(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(
-                modifier = Modifier.fillMaxWidth().height(38.dp).padding(horizontal = 4.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(38.dp)
+                    .padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Box(
-                    modifier = Modifier.size(30.dp).clip(CircleShape).background(RBoardColors.CardSurface),
+                    modifier = Modifier
+                        .size(30.dp)
+                        .clip(CircleShape)
+                        .background(RBoardColors.CardSurface),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -106,7 +114,9 @@ fun RBoardKeyboardView(
                                 fontWeight = FontWeight.Medium,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(8.dp))
-                                    .clickable { if (suggestions.isNotEmpty()) onSuggestionClick(word) }
+                                    .clickable {
+                                        if (suggestions.isNotEmpty()) onSuggestionClick(word)
+                                    }
                                     .padding(horizontal = 10.dp, vertical = 4.dp)
                             )
                         }
@@ -126,8 +136,15 @@ fun RBoardKeyboardView(
             }
 
             if (showNumberRow && !symbols) {
-                val nums = if (mode == KeyboardLayoutMode.ENGLISH_QWERTY) KeyboardLayouts.numberRow else KeyboardLayouts.banglaNumberRow
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                val nums = if (mode == KeyboardLayoutMode.ENGLISH_QWERTY) {
+                    KeyboardLayouts.numberRow
+                } else {
+                    KeyboardLayouts.banglaNumberRow
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
                     nums.forEach { digit ->
                         Box(
                             modifier = Modifier
@@ -138,7 +155,12 @@ fun RBoardKeyboardView(
                                 .clickable { onKeyPress(KeySpec(digit)) },
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(text = digit, color = RBoardColors.SoftLilac, fontSize = 14.sp, fontFamily = FontFamily.Monospace)
+                            Text(
+                                text = digit,
+                                color = RBoardColors.SoftLilac,
+                                fontSize = 14.sp,
+                                fontFamily = FontFamily.Monospace
+                            )
                         }
                     }
                 }
@@ -146,7 +168,9 @@ fun RBoardKeyboardView(
 
             rows.forEachIndexed { rIdx, row ->
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = if (rIdx == 1 && !symbols) 14.dp else 0.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = if (rIdx == 1 && !symbols) 14.dp else 0.dp),
                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     row.forEachIndexed { cIdx, key ->
@@ -226,7 +250,10 @@ fun RBoardKeyboardView(
                                 drawCircle(
                                     color = RBoardColors.SoftLilac.copy(alpha = 1f - progress),
                                     radius = 4f * (1f - progress * 0.5f),
-                                    center = Offset(cx + (cos(angle) * dist).toFloat(), cy + (sin(angle) * dist).toFloat())
+                                    center = Offset(
+                                        cx + (cos(angle) * dist).toFloat(),
+                                        cy + (sin(angle) * dist).toFloat()
+                                    )
                                 )
                             }
                         }
@@ -234,9 +261,16 @@ fun RBoardKeyboardView(
                     TapAnimationMode.CONSTELLATION_WEB -> {
                         val pts = pulses.map { Offset(it.x.coerceIn(0f, size.width), it.y.coerceIn(0f, size.height)) }
                         for (i in 0 until pts.size - 1) {
-                            drawLine(color = RBoardColors.SoftLilac.copy(alpha = 0.45f), start = pts[i], end = pts[i + 1], strokeWidth = 2f)
+                            drawLine(
+                                color = RBoardColors.SoftLilac.copy(alpha = 0.45f),
+                                start = pts[i],
+                                end = pts[i + 1],
+                                strokeWidth = 2f
+                            )
                         }
-                        pts.forEach { pt -> drawCircle(color = RBoardColors.PureWhite, radius = 4f, center = pt) }
+                        pts.forEach { pt ->
+                            drawCircle(color = RBoardColors.PureWhite, radius = 4f, center = pt)
+                        }
                     }
                     TapAnimationMode.NONE -> Unit
                 }

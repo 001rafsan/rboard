@@ -39,7 +39,8 @@ object RBoardColors {
             MutedLavender to DeepPurple,
             DeepPurple to PureWhite
         )
-        return cycle[(rowIndex * 3 + colIndex) % cycle.size]
+        val idx = (rowIndex * 3 + colIndex) % cycle.size
+        return cycle[idx]
     }
 }
 
@@ -60,5 +61,8 @@ private val RBoardDarkScheme = darkColorScheme(
 
 @Composable
 fun RBoardTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = RBoardDarkScheme, content = content)
+    MaterialTheme(
+        colorScheme = RBoardDarkScheme,
+        content = content
+    )
 }

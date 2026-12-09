@@ -11,7 +11,12 @@ struct AvroPhoneticEngine {
         "alhamdulillah": ["আলহামদুলিল্লাহ"], "inshallah": ["ইনশাআল্লাহ"], "salam": ["সালাম"]
     ]
 
-    private struct Rule { let pattern: String; let independent: String; let kar: String?; let isVowel: Bool }
+    private struct Rule {
+        let pattern: String
+        let independent: String
+        let kar: String?
+        let isVowel: Bool
+    }
 
     private static let rules: [Rule] = [
         Rule(pattern: "ngk", independent: "ঙ্ক", kar: nil, isVowel: false),
@@ -68,10 +73,14 @@ struct AvroPhoneticEngine {
         var result = ""
         var idx = input.startIndex
         var prevWasConsonant = false
+
         while idx < input.endIndex {
             let sub = String(input[idx...])
             if sub.hasPrefix("`") {
-                result.append("্"); prevWasConsonant = false; idx = input.index(after: idx); continue
+                result.append("্")
+                prevWasConsonant = false
+                idx = input.index(after: idx)
+                continue
             }
             if let rule = rules.first(where: { sub.hasPrefix($0.pattern) }) {
                 if rule.isVowel {
@@ -83,7 +92,9 @@ struct AvroPhoneticEngine {
                 }
                 idx = input.index(idx, offsetBy: rule.pattern.count)
             } else {
-                result.append(input[idx]); prevWasConsonant = false; idx = input.index(after: idx)
+                result.append(input[idx])
+                prevWasConsonant = false
+                idx = input.index(after: idx)
             }
         }
         return result
