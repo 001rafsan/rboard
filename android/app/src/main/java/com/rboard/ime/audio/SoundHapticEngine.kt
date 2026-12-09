@@ -13,7 +13,7 @@ import com.rboard.ime.engine.KeyType
 class SoundHapticEngine(private val context: Context) {
 
     private val soundPool: SoundPool = SoundPool.Builder()
-        .setMaxStreams(6)
+        .setMaxStreams(8)
         .setAudioAttributes(
             AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
@@ -22,23 +22,20 @@ class SoundHapticEngine(private val context: Context) {
         )
         .build()
 
-    private val standardId = soundPool.load(context, R.raw.keypress_standard, 1)
-    private val deleteId = soundPool.load(context, R.raw.keypress_delete, 1)
-    private val returnId = soundPool.load(context, R.raw.keypress_return, 1)
-    private val spaceId = soundPool.load(context, R.raw.keypress_spacebar, 1)
+    private val clickId = soundPool.load(context, R.raw.keypress_standard, 1)
 
     fun playKeyFeedback(type: KeyType, soundEnabled: Boolean, hapticEnabled: Boolean) {
         if (soundEnabled) {
-            val sid = when (type) {
-                KeyType.BACKSPACE -> deleteId
-                KeyType.ENTER -> returnId
-                KeyType.SPACE -> spaceId
-                else -> standardId
+            val rate = when (type) {
+                KeyType.SPACE -> 0.88f
+                KeyType.BACKSPACE -> 0.93f
+                KeyType.ENTER -> 0.96f
+                else -> 1.0f
             }
-            soundPool.play(sid, 0.7f, 0.7f, 1, 0, 1.0f)
+            soundPool.play(clickId, 0.85f, 0.85f, 2, 0, rate)
         }
         if (hapticEnabled) {
-            vibrate(if (type == KeyType.CHAR) 12L else 18L)
+            vibrate(if (type == KeyType.CHAR) 10L else 15L)
         }
     }
 
@@ -59,7 +56,5 @@ class SoundHapticEngine(private val context: Context) {
         }
     }
 
-    fun release() {
-        soundPool.release()
-    }
+    fun release() { soundPool.release() }
 }
