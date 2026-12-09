@@ -1,30 +1,22 @@
 package com.rboard.ime.engine
 
 enum class KeyboardLayoutMode(val label: String, val subtitle: String, val spacebarLabel: String) {
-    ENGLISH_QWERTY("English", "Standard QWERTY", "rboard • EN"),
-    BANGLA_AVRO("Avro (অভ্র)", "Phonetic typing (ami → আমি)", "অভ্র • Avro"),
-    BANGLA_JATIYO("Jatiyo (জাতীয়)", "National standard layout", "জাতীয়"),
-    BANGLA_PROBHAT("Probhat (প্রভাত)", "Probhat fixed layout", "প্রভাত"),
-    BANGLA_AKKHOR("Bangla (বাংলা)", "Alphabetical layout", "বাংলা")
+    ENGLISH_QWERTY("English", "Standard QWERTY", "◀ English ▶"),
+    BANGLA_AVRO("Avro (অভ্র)", "Phonetic typing (ami → আমি)", "◀ অভ্র • Avro ▶"),
+    BANGLA_JATIYO("Jatiyo (জাতীয়)", "National standard layout", "◀ জাতীয় ▶"),
+    BANGLA_PROBHAT("Probhat (প্রভাত)", "Probhat fixed layout", "◀ প্রভাত ▶"),
+    BANGLA_AKKHOR("Bangla (বাংলা)", "Alphabetical layout", "◀ বাংলা ▶")
 }
 
-enum class KeyboardSubPage {
-    LETTERS, SYMBOLS_1, SYMBOLS_2, NUMPAD
-}
+enum class ShiftState { OFF, ONCE, CAPS_LOCK }
 
-data class KeySpec(
-    val primary: String,
-    val hint: String = "",
-    val weight: Float = 1f,
-    val type: KeyType = KeyType.CHAR
-)
+enum class KeyboardSubPage { LETTERS, SYMBOLS_1, SYMBOLS_2, NUMPAD, EMOJI, THEMES, CLIPBOARD }
 
-enum class KeyType {
-    CHAR, SHIFT, BACKSPACE, SYMBOLS_1, SYMBOLS_2, LETTERS, NUMPAD, EMOJI, SPACE, ENTER, GLOBE
-}
+data class KeySpec(val primary: String, val hint: String = "", val weight: Float = 1f, val type: KeyType = KeyType.CHAR)
+
+enum class KeyType { CHAR, SHIFT, BACKSPACE, SYMBOLS_1, SYMBOLS_2, LETTERS, NUMPAD, EMOJI, SPACE, ENTER, GLOBE }
 
 object KeyboardLayouts {
-
     val numberRow = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0")
     val banglaNumberRow = listOf("১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯", "০")
 
@@ -32,44 +24,35 @@ object KeyboardLayouts {
         KeySpec("q", "1"), KeySpec("w", "2"), KeySpec("e", "3"), KeySpec("r", "4"), KeySpec("t", "5"),
         KeySpec("y", "6"), KeySpec("u", "7"), KeySpec("i", "8"), KeySpec("o", "9"), KeySpec("p", "0")
     )
-    private val qwertyRow2 = listOf(
-        KeySpec("a", "@"), KeySpec("s", "#"), KeySpec("d", "&"), KeySpec("f", "*"), KeySpec("g", "-"),
-        KeySpec("h", "!"), KeySpec("j", "?"), KeySpec("k", "("), KeySpec("l", ")")
-    )
+    private val qwertyRow2 = listOf("a", "s", "d", "f", "g", "h", "j", "k", "l").map { KeySpec(it) }
     private val qwertyRow3 = listOf(
         KeySpec("⇧", weight = 1.45f, type = KeyType.SHIFT),
-        KeySpec("z", "\""), KeySpec("x", "'"), KeySpec("c", "ç"), KeySpec("v", ":"),
-        KeySpec("b", ";"), KeySpec("n", "/"), KeySpec("m", "+"),
+        KeySpec("z"), KeySpec("x"), KeySpec("c"), KeySpec("v"),
+        KeySpec("b"), KeySpec("n"), KeySpec("m"),
         KeySpec("⌫", weight = 1.45f, type = KeyType.BACKSPACE)
     )
 
     private val jatiyoRow1 = listOf(
-        KeySpec("ঙ", "ং"), KeySpec("য", "য়"), KeySpec("ড", "ঢ"), KeySpec("প", "ফ"), KeySpec("ট", "ঠ"),
-        KeySpec("চ", "ছ"), KeySpec("জ", "ঝ"), KeySpec("হ", "ঞ"), KeySpec("গ", "ঘ"), KeySpec("ড়", "ঢ়")
+        KeySpec("ঙ", "১"), KeySpec("য", "২"), KeySpec("ড", "৩"), KeySpec("প", "৪"), KeySpec("ট", "৫"),
+        KeySpec("চ", "৬"), KeySpec("জ", "৭"), KeySpec("হ", "৮"), KeySpec("গ", "৯"), KeySpec("ড়", "০")
     )
-    private val jatiyoRow2 = listOf(
-        KeySpec("ৃ", "ঋ"), KeySpec("ু", "উ"), KeySpec("ি", "ই"), KeySpec("া", "আ"), KeySpec("্", "অ"),
-        KeySpec("ব", "ভ"), KeySpec("ক", "খ"), KeySpec("ত", "থ"), KeySpec("দ", "ধ")
-    )
+    private val jatiyoRow2 = listOf("ৃ", "ু", "ি", "া", "্", "ব", "ক", "ত", "দ").map { KeySpec(it) }
     private val jatiyoRow3 = listOf(
         KeySpec("⇧", weight = 1.45f, type = KeyType.SHIFT),
-        KeySpec("ঁ", "ঃ"), KeySpec("ো", "ও"), KeySpec("ে", "এ"), KeySpec("র", "ল"),
-        KeySpec("ন", "ণ"), KeySpec("স", "ষ"), KeySpec("ম", "শ"),
+        KeySpec("ঁ"), KeySpec("ো"), KeySpec("ে"), KeySpec("র"),
+        KeySpec("ন"), KeySpec("স"), KeySpec("ম"),
         KeySpec("⌫", weight = 1.45f, type = KeyType.BACKSPACE)
     )
 
     private val probhatRow1 = listOf(
-        KeySpec("দ", "ধ"), KeySpec("ূ", "ঊ"), KeySpec("ী", "ঈ"), KeySpec("র", "ড়"), KeySpec("ট", "ঠ"),
-        KeySpec("এ", "ঐ"), KeySpec("ু", "উ"), KeySpec("ি", "ই"), KeySpec("ও", "ঔ"), KeySpec("প", "ফ")
+        KeySpec("দ", "১"), KeySpec("ূ", "২"), KeySpec("ী", "৩"), KeySpec("র", "৪"), KeySpec("ট", "৫"),
+        KeySpec("এ", "৬"), KeySpec("ু", "৭"), KeySpec("ি", "৮"), KeySpec("ও", "৯"), KeySpec("প", "০")
     )
-    private val probhatRow2 = listOf(
-        KeySpec("া", "অ"), KeySpec("স", "ষ"), KeySpec("ড", "ঢ"), KeySpec("ত", "থ"), KeySpec("গ", "ঘ"),
-        KeySpec("হ", "ঃ"), KeySpec("জ", "ঝ"), KeySpec("ক", "খ"), KeySpec("ল", "ং")
-    )
+    private val probhatRow2 = listOf("া", "স", "ড", "ত", "গ", "হ", "জ", "ক", "ল").map { KeySpec(it) }
     private val probhatRow3 = listOf(
         KeySpec("⇧", weight = 1.45f, type = KeyType.SHIFT),
-        KeySpec("য়", "য"), KeySpec("শ", "ঢ়"), KeySpec("চ", "ছ"), KeySpec("আ", "ঋ"),
-        KeySpec("ব", "ভ"), KeySpec("ন", "ণ"), KeySpec("ম", "ঙ"),
+        KeySpec("য়"), KeySpec("শ"), KeySpec("চ"), KeySpec("আ"),
+        KeySpec("ব"), KeySpec("ন"), KeySpec("ম"),
         KeySpec("⌫", weight = 1.45f, type = KeyType.BACKSPACE)
     )
 
@@ -109,11 +92,12 @@ object KeyboardLayouts {
         KeySpec("↵", weight = 1.45f, type = KeyType.ENTER)
     )
 
-    fun getRows(mode: KeyboardLayoutMode, shifted: Boolean, subPage: KeyboardSubPage): List<List<KeySpec>> {
+    fun getRows(mode: KeyboardLayoutMode, shiftState: ShiftState, subPage: KeyboardSubPage): List<List<KeySpec>> {
+        val shifted = shiftState != ShiftState.OFF
         return when (subPage) {
             KeyboardSubPage.SYMBOLS_1 -> listOf(symbols1Row1, symbols1Row2, symbols1Row3, symbolsBottomRow(mode))
             KeyboardSubPage.SYMBOLS_2 -> listOf(symbols2Row1, symbols2Row2, symbols2Row3, symbolsBottomRow(mode))
-            KeyboardSubPage.NUMPAD -> emptyList()
+            KeyboardSubPage.NUMPAD, KeyboardSubPage.EMOJI, KeyboardSubPage.THEMES, KeyboardSubPage.CLIPBOARD -> emptyList()
             KeyboardSubPage.LETTERS -> {
                 val base = when (mode) {
                     KeyboardLayoutMode.ENGLISH_QWERTY,
@@ -124,13 +108,19 @@ object KeyboardLayouts {
                 }
                 val mapped = base.map { row ->
                     row.map { key ->
-                        if (key.type == KeyType.CHAR && shifted) {
-                            if (mode == KeyboardLayoutMode.ENGLISH_QWERTY || mode == KeyboardLayoutMode.BANGLA_AVRO) {
+                        when {
+                            key.type == KeyType.SHIFT -> key.copy(
+                                primary = when (shiftState) {
+                                    ShiftState.CAPS_LOCK -> "⇪"
+                                    ShiftState.ONCE -> "⬆"
+                                    ShiftState.OFF -> "⇧"
+                                }
+                            )
+                            key.type == KeyType.CHAR && shifted &&
+                                (mode == KeyboardLayoutMode.ENGLISH_QWERTY || mode == KeyboardLayoutMode.BANGLA_AVRO) ->
                                 key.copy(primary = key.primary.uppercase())
-                            } else if (key.hint.isNotEmpty()) {
-                                key.copy(primary = key.hint, hint = key.primary)
-                            } else key
-                        } else key
+                            else -> key
+                        }
                     }
                 }
                 mapped + listOf(lettersBottomRow(mode))
