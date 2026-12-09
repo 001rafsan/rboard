@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">rboard</string>
+    <string name="subtype_en_us">English (QWERTY)</string>
+    <string name="subtype_bn_avro">Avro (অভ্র)</string>
+    <string name="subtype_bn_jatiyo">Jatiyo (জাতীয়)</string>
+    <string name="subtype_bn_probhat">Probhat (প্রভাত)</string>
+</resources>
